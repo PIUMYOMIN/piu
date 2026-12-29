@@ -12,7 +12,7 @@ const Carousel = () => {
   useEffect(() => {
     const fetchSlides = async () => {
       try {
-        const data = await v2.getSlides();
+        const data = await v2.getSlides({ limit: 5 });
         
         // Handle image URLs
         const processedSlides = data.map(slide => {

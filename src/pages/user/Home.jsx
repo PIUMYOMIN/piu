@@ -1,12 +1,67 @@
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Carousel from "../../components/user/Carousel";
-import Courses from "../../components/user/Courses";
-import News from "../../components/user/News";
-import Gallery from "../../components/user/Gallery";
-import Followers from "../../components/user/Followers";
 import Aos from "aos";
 import "aos/dist/aos.css";
+
+const Courses = lazy(() => import("../../components/user/Courses"));
+const News = lazy(() => import("../../components/user/News"));
+const Gallery = lazy(() => import("../../components/user/Gallery"));
+const Followers = lazy(() => import("../../components/user/Followers"));
+
+function RefreshAosOnMount({ children }) {
+  useEffect(() => {
+    Aos.refreshHard();
+  }, []);
+
+  return children;
+}
+
+function DeferredHomeSection({ component: Component, componentProps }) {
+  const sectionRef = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || shouldLoad) return undefined;
+
+    if (!("IntersectionObserver" in window)) {
+      setShouldLoad(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  const placeholder = (
+    <div className="min-h-64 sm:min-h-80" aria-hidden="true" />
+  );
+
+  return (
+    <div ref={sectionRef} aria-busy={!shouldLoad}>
+      {shouldLoad ? (
+        <Suspense fallback={placeholder}>
+          <RefreshAosOnMount>
+            <Component {...componentProps} />
+          </RefreshAosOnMount>
+        </Suspense>
+      ) : (
+        placeholder
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   useEffect(() => {
@@ -218,21 +273,24 @@ export default function Home() {
       </section>
 
       {/* courses section start */}
-      <Courses />
+      <DeferredHomeSection component={Courses} />
       {/* course section end */}
 
       {/* follower section start  */}
 
-      <Followers />
+      <DeferredHomeSection component={Followers} />
 
       {/* follower section end  */}
 
       {/* news section start  */}
-      <News />
+      <DeferredHomeSection component={News} />
       {/* news section end  */}
 
       {/* gallery section start  */}
-      <Gallery variant="home" />
+      <DeferredHomeSection
+        component={Gallery}
+        componentProps={{ variant: "home" }}
+      />
       {/* gallery section end  */}
 
       {/* gallery section start  */}

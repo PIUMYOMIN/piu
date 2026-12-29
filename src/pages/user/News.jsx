@@ -19,11 +19,13 @@ function getImageUrl(imagePath) {
 export default function NewsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get("tab") || "all"; // all | news | events
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [news, setNews] = useState([]);
   const [events, setEvents] = useState([]);
+  const [lastPage, setLastPage] = useState(1);
 
   useEffect(() => {
     let mounted = true;
@@ -31,10 +33,14 @@ export default function NewsPage() {
       setLoading(true);
       setError("");
       try {
-        const [newsData, eventsData] = await Promise.all([v2.getNews(), v2.getEvents()]);
+        const [newsData, eventsData] = await Promise.all([
+          v2.getNewsPage({ page }),
+          v2.getEventsPage({ page }),
+        ]);
         if (!mounted) return;
-        setNews(Array.isArray(newsData) ? newsData : []);
-        setEvents(Array.isArray(eventsData) ? eventsData : []);
+        setNews(Array.isArray(newsData?.data) ? newsData.data : []);
+        setEvents(Array.isArray(eventsData?.data) ? eventsData.data : []);
+        setLastPage(Math.max(newsData?.last_page || 1, eventsData?.last_page || 1));
       } catch (e) {
         if (!mounted) return;
         setError(e?.response?.data?.message || e?.message || "Failed to load news & events");
@@ -46,7 +52,7 @@ export default function NewsPage() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [page]);
 
   const availableTabs = useMemo(() => {
     const hasNews = news.length > 0;
@@ -76,6 +82,15 @@ export default function NewsPage() {
     setSearchParams((prev) => {
       const p = new URLSearchParams(prev);
       p.set("tab", next);
+      p.set("page", "1");
+      return p;
+    });
+  };
+
+  const goToPage = (nextPage) => {
+    setSearchParams((prev) => {
+      const p = new URLSearchParams(prev);
+      p.set("page", String(nextPage));
       return p;
     });
   };
@@ -133,7 +148,7 @@ export default function NewsPage() {
               {items.map((item) => {
                 const title = item.title || item.name || "Untitled";
                 const date = item.created_at || item.date;
-                const image = item.image || item.thumbnail || item.cover;
+                const image = item.image_thumbnail || item.image || item.thumbnail || item.cover;
                 const href =
                   item.kind === "news"
                     ? `/news/${item.slug || item.id}`
@@ -180,6 +195,13 @@ export default function NewsPage() {
                 );
               })}
             </div>
+          )}
+          {lastPage > 1 && (
+            <nav className="flex items-center justify-center gap-3 mt-8" aria-label="News and events pages">
+              <button type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Previous</button>
+              <span className="text-sm text-gray-600">Page {page} of {lastPage}</span>
+              <button type="button" disabled={page >= lastPage} onClick={() => goToPage(page + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Next</button>
+            </nav>
           )}
         </div>
       </div>

@@ -31,18 +31,7 @@ export default function CourseDetails() {
         setLoading(true);
         setError(null);
         
-        // First, get all courses to find the one with matching slug
-        const courses = await v2.getCourses();
-        
-        // Find course by slug
-        const course = courses.find(c => c.slug === slug);
-        
-        if (!course) {
-          throw new Error("Course not found");
-        }
-        
-        // If we need more details, we can fetch the specific course
-        // Or use the course data we already have
+        const course = await v2.getCourse(slug);
         setCourseDetails(course);
         setLoading(false);
       } catch (error) {

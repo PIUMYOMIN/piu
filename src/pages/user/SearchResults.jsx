@@ -12,6 +12,7 @@ export default function SearchResults() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") || "").trim().toLowerCase();
   const type = searchParams.get("type") || "all";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -21,6 +22,7 @@ export default function SearchResults() {
     events: [],
     faculties: [],
   });
+  const [pageCounts, setPageCounts] = useState({ courses: 1, news: 1, events: 1 });
 
   useEffect(() => {
     let mounted = true;
@@ -30,18 +32,23 @@ export default function SearchResults() {
       setError("");
       try {
         const [courses, news, events, faculties] = await Promise.all([
-          v2.getCourses(),
-          v2.getNews(),
-          v2.getEvents(),
+          v2.searchCourses(query, { page }),
+          v2.searchNews(query, { page }),
+          v2.searchEvents(query, { page }),
           v1.getTeam(),
         ]);
 
         if (!mounted) return;
         setData({
-          courses: Array.isArray(courses) ? courses : [],
-          news: Array.isArray(news) ? news : [],
-          events: Array.isArray(events) ? events : [],
+          courses: Array.isArray(courses?.data) ? courses.data : [],
+          news: Array.isArray(news?.data) ? news.data : [],
+          events: Array.isArray(events?.data) ? events.data : [],
           faculties: Array.isArray(faculties) ? faculties : [],
+        });
+        setPageCounts({
+          courses: courses?.last_page || 1,
+          news: news?.last_page || 1,
+          events: events?.last_page || 1,
         });
       } catch (e) {
         if (!mounted) return;
@@ -54,44 +61,28 @@ export default function SearchResults() {
     return () => {
       mounted = false;
     };
-  }, [query]);
+  }, [query, page]);
 
   const results = useMemo(() => {
     if (!query) return [];
 
-    const courses = data.courses
-      .filter(
-        (c) =>
-          containsQuery(c.title, query) ||
-          containsQuery(c.description, query) ||
-          containsQuery(c.category?.name, query)
-      )
-      .map((item) => ({
+    const courses = data.courses.map((item) => ({
         type: "courses",
         title: item.title,
         subtitle: item.category?.name || "Course",
-        image: toStorageUrl(item.image) || item.image,
+        image: item.image_thumbnail || toStorageUrl(item.image) || item.image,
         href: `/courses/${item.slug || item.id}`,
       }));
 
-    const news = data.news
-      .filter((n) => containsQuery(n.title, query) || containsQuery(n.body, query))
-      .map((item) => ({
+    const news = data.news.map((item) => ({
         type: "news",
         title: item.title,
         subtitle: "News",
-        image: toStorageUrl(item.image) || item.image,
+        image: item.image_thumbnail || toStorageUrl(item.image) || item.image,
         href: `/news/${item.slug || item.id}`,
       }));
 
-    const events = data.events
-      .filter(
-        (e) =>
-          containsQuery(e.name, query) ||
-          containsQuery(e.description, query) ||
-          containsQuery(e.location, query)
-      )
-      .map((item) => ({
+    const events = data.events.map((item) => ({
         type: "events",
         title: item.name,
         subtitle: item.location || "Event",
@@ -119,11 +110,24 @@ export default function SearchResults() {
     return combined.filter((item) => item.type === type);
   }, [data, query, type]);
 
+  const lastPage = type === "all"
+    ? Math.max(pageCounts.courses, pageCounts.news, pageCounts.events)
+    : (pageCounts[type] || 1);
+
   const setType = (nextType) => {
     setSearchParams((prev) => {
       const p = new URLSearchParams(prev);
       p.set("q", query);
       p.set("type", nextType);
+      p.set("page", "1");
+      return p;
+    });
+  };
+
+  const goToPage = (nextPage) => {
+    setSearchParams((prev) => {
+      const p = new URLSearchParams(prev);
+      p.set("page", String(nextPage));
       return p;
     });
   };
@@ -204,6 +208,13 @@ export default function SearchResults() {
             </Link>
           ))}
         </div>
+      )}
+      {!loading && !error && lastPage > 1 && (
+        <nav className="flex items-center justify-center gap-3 mt-8" aria-label="Search result pages">
+          <button type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Previous</button>
+          <span className="text-sm text-gray-600">Page {page} of {lastPage}</span>
+          <button type="button" disabled={page >= lastPage} onClick={() => goToPage(page + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Next</button>
+        </nav>
       )}
     </div>
   );

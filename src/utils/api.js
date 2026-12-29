@@ -135,13 +135,21 @@ export const v2 = {
   changePassword: (payload) => apiClient.post('/user/change-password', payload).then((r) => r.data),
 
   // Public content
-  getSlides: () => apiClient.get('/slides').then((r) => unwrapResponseArray(r.data)),
-  getNews: () => apiClient.get('/news').then((r) => unwrapResponseArray(r.data)),
+  getSlides: (params) => apiClient.get('/slides', { params }).then((r) => unwrapResponseArray(r.data)),
+  getNews: (params) => apiClient.get('/news', { params }).then((r) => unwrapResponseArray(r.data)),
+  getNewsPage: (params = {}) => apiClient.get('/news', { params: { per_page: 24, ...params } }).then((r) => r.data),
+  searchNews: (search, params = {}) => apiClient.get('/news/search', { params: { search, per_page: 24, ...params } }).then((r) => r.data),
   getNewsBySlug: (slug) => apiClient.get(`/news/slug/${slug}`).then((r) => unwrapResponseData(r.data)),
-  getEvents: () => apiClient.get('/events').then((r) => unwrapResponseArray(r.data)),
-  getCourses: () => apiClient.get('/courses').then((r) => unwrapResponseArray(r.data)),
+  getEvents: (params) => apiClient.get('/events', { params }).then((r) => unwrapResponseArray(r.data)),
+  getEventsPage: (params = {}) => apiClient.get('/events', { params: { per_page: 24, ...params } }).then((r) => r.data),
+  searchEvents: (search, params = {}) => apiClient.get('/events/search', { params: { search, per_page: 24, ...params } }).then((r) => r.data),
+  getCourses: (params) => apiClient.get('/courses', { params }).then((r) => unwrapResponseArray(r.data)),
+  getCoursesPage: (params = {}) => apiClient.get('/courses', { params: { per_page: 24, ...params } }).then((r) => r.data),
+  searchCourses: (search, params = {}) => apiClient.get('/courses/search', { params: { search, per_page: 24, ...params } }).then((r) => r.data),
+  getCourse: (slugOrId) => apiClient.get(`/courses/${slugOrId}`).then((r) => unwrapResponseData(r.data)),
   getCourseCategories: () => apiClient.get('/course-categories').then((r) => unwrapResponseArray(r.data)),
-  getGallery: () => apiClient.get('/gallery').then((r) => unwrapResponseArray(r.data)),
+  getGallery: (params) => apiClient.get('/gallery', { params }).then((r) => unwrapResponseArray(r.data)),
+  getGalleryPage: (params = {}) => apiClient.get('/gallery', { params: { per_page: 24, ...params } }).then((r) => r.data),
 
   // Admissions — long timeout for multi-file uploads on slow networks
   submitAdmission: (formData, options = {}) =>

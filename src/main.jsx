@@ -18,9 +18,9 @@ if ('serviceWorker' in navigator) {
 }
 
 const LoadingSpinner = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50">
+  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50" role="status" aria-live="polite" aria-busy="true">
     <div className="text-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+      <div aria-hidden="true" className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
       <p className="mt-4 text-gray-600 font-medium">Loading your experience...</p>
     </div>
   </div>

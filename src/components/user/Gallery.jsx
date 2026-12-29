@@ -4,7 +4,7 @@ import { Carousel } from "react-responsive-carousel";
 import "react-responsive-carousel/lib/styles/carousel.min.css";
 import Modal from "react-modal";
 import LoadingSpinner from "../../components/user/LoadingSpinner";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { v2, toStorageUrl } from "../../utils/api";
 import {
   FaTag,
@@ -22,7 +22,10 @@ import {
 Modal.setAppElement("#root");
 
 export default function Gallery({ variant = "page" }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const [galleries, setGallery] = useState([]);
+  const [pagination, setPagination] = useState({ currentPage: 1, lastPage: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [modalIsOpen, setModalIsOpen] = useState(false);
@@ -35,14 +38,27 @@ export default function Gallery({ variant = "page" }) {
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchGallery = async () => {
       try {
         setLoading(true);
         setError(null);
         
-        const data = await v2.getGallery();
-        processGalleryData(data);
+        if (variant === "home") {
+          const data = await v2.getGallery({ limit: 8 });
+          if (!cancelled) processGalleryData(data);
+        } else {
+          const response = await v2.getGalleryPage({ page });
+          if (cancelled) return;
+          setPagination({
+            currentPage: response.current_page || page,
+            lastPage: response.last_page || 1,
+            total: response.total || 0,
+          });
+          processGalleryData(response.data || []);
+        }
       } catch (error) {
+        if (cancelled) return;
         console.error("Error fetching gallery:", error);
         setError("Unable to load gallery images. Please try again later.");
         setLoading(false);
@@ -50,7 +66,10 @@ export default function Gallery({ variant = "page" }) {
     };
 
     fetchGallery();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [variant, page]);
 
   // Process gallery data
   const processGalleryData = (data) => {
@@ -188,7 +207,7 @@ export default function Gallery({ variant = "page" }) {
                     onClick={() => openModal(homeItems, index)}
                   >
                     <img
-                      src={getImageUrl(gallery.image)}
+                      src={getImageUrl(gallery.image_thumbnail || gallery.image)}
                       alt={gallery.image_tag || "Gallery image"}
                       className="w-full h-auto transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
@@ -328,7 +347,7 @@ export default function Gallery({ variant = "page" }) {
       {/* Gallery Stats */}
       <div className="mb-8 flex flex-wrap justify-center gap-6">
         <div className="text-center">
-          <div className="text-3xl font-bold text-blue-600">{galleries.length}</div>
+          <div className="text-3xl font-bold text-blue-600">{pagination.total}</div>
           <div className="text-gray-600">Total Images</div>
         </div>
         <div className="text-center">
@@ -337,7 +356,7 @@ export default function Gallery({ variant = "page" }) {
         </div>
         <div className="text-center">
           <div className="text-3xl font-bold text-purple-600">{filteredGalleries.length}</div>
-          <div className="text-gray-600">Currently Showing</div>
+          <div className="text-gray-600">Showing on this page</div>
         </div>
       </div>
 
@@ -391,7 +410,7 @@ export default function Gallery({ variant = "page" }) {
                       onClick={() => openModal(filteredGalleries, index)}
                     >
                       <img
-                        src={getImageUrl(gallery.image)}
+                        src={getImageUrl(gallery.image_thumbnail || gallery.image)}
                         alt={gallery.image_tag || 'Gallery image'}
                         className="w-full h-auto transition-transform duration-500 group-hover:scale-110"
                         loading="lazy"
@@ -422,6 +441,23 @@ export default function Gallery({ variant = "page" }) {
                   ))}
                 </Masonry>
               </ResponsiveMasonry>
+              {pagination.lastPage > 1 && (
+                <nav className="flex items-center justify-center gap-3 mt-8" aria-label="Gallery pages">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setSearchParams((prev) => { const next = new URLSearchParams(prev); next.set("page", String(page - 1)); return next; })}
+                    className="rounded-lg border px-4 py-2 disabled:opacity-40"
+                  >Previous</button>
+                  <span className="text-sm text-gray-600">Page {pagination.currentPage} of {pagination.lastPage}</span>
+                  <button
+                    type="button"
+                    disabled={page >= pagination.lastPage}
+                    onClick={() => setSearchParams((prev) => { const next = new URLSearchParams(prev); next.set("page", String(page + 1)); return next; })}
+                    className="rounded-lg border px-4 py-2 disabled:opacity-40"
+                  >Next</button>
+                </nav>
+              )}
             </>
           ) : (
             <div className="text-center py-12 bg-gray-50 rounded-xl">

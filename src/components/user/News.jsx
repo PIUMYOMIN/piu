@@ -15,7 +15,7 @@ export default function News() {
         setLoading(true);
         setError(null);
         
-        const data = await v2.getNews();
+        const data = await v2.getNews({ limit: 3 });
         
         // No need to filter by is_active since API handles it or column doesn't exist
         setNews(Array.isArray(data) ? data : []);
@@ -111,7 +111,7 @@ export default function News() {
             >
               <div className="overflow-hidden h-60 rounded-t-md">
                 <img
-                  src={getImageUrl(newItem.image)}
+                  src={getImageUrl(newItem.image_thumbnail || newItem.image)}
                   alt={newItem.title}
                   className="object-cover w-full hover:scale-105 transition duration-300 ease-out h-full"
                   loading="lazy"

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaSearch, FaUserCircle, FaCaretDown, FaSignOutAlt } from "react-icons/fa";
+import { FaSearch, FaUserCircle, FaCaretDown, FaSignOutAlt, FaBars, FaTimes } from "react-icons/fa";
 import Logo from "../../assets/logo.png";
 import { useAuth } from "../../contexts/AuthContext";
 import { getDashboardPathForRole, resolveUserRole } from "../../utils/authRouting";
@@ -15,7 +15,7 @@ function getProfilePathByRole(role) {
   return getDashboardPathForRole(role);
 }
 
-export default function Navbar() {
+export default function Navbar({ mobileMenuOpen, onToggleMobileMenu }) {
   const { isAuthenticated, user, logout } = useAuth();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -52,22 +52,34 @@ export default function Navbar() {
 
   return (
     <nav>
-      <div className="max-w-7xl mx-auto flex flex-col gap-2 px-3 py-2 sm:px-4 md:flex-row md:items-center md:justify-between">
-        <Link to="/" className="min-w-0">
-          <div className="flex items-center min-w-0">
-            <img src={Logo} alt="Logo" className="object-contain w-12 sm:w-16 lg:w-20 shrink-0" loading="eager" decoding="async" />
-            <div className="flex flex-col justify-between gap-0">
-              <h2 className="text-lg sm:text-2xl lg:text-3xl font-roboto text-green-700 leading-tight">
-                Phaung Daw Oo
-              </h2>
-              <span className="text-xs sm:text-base lg:text-2xl text-yellow-600 leading-tight">
-                International University
-              </span>
+      <div className="max-w-7xl mx-auto flex flex-col gap-2 px-3 py-2 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex w-full min-w-0 items-center justify-between lg:w-auto">
+          <Link to="/" className="min-w-0">
+            <div className="flex items-center min-w-0">
+              <img src={Logo} alt="Logo" className="object-contain w-12 sm:w-16 lg:w-20 shrink-0" loading="eager" decoding="async" />
+              <div className="flex flex-col justify-between gap-0">
+                <h2 className="text-lg sm:text-2xl lg:text-3xl font-roboto text-green-700 leading-tight">
+                  Phaung Daw Oo
+                </h2>
+                <span className="text-xs sm:text-base lg:text-2xl text-yellow-600 leading-tight">
+                  International University
+                </span>
+              </div>
             </div>
-          </div>
-        </Link>
-        <div className="w-full md:w-auto md:flex-1 md:max-w-xl md:ml-4 md:py-2">
-          <ul className="hidden md:flex justify-end items-center gap-3 lg:gap-5">
+          </Link>
+          <button
+            type="button"
+            onClick={onToggleMobileMenu}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="primary-navigation"
+            className="ml-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-dark-purple hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 lg:hidden"
+          >
+            {mobileMenuOpen ? <FaTimes size={22} aria-hidden="true" /> : <FaBars size={22} aria-hidden="true" />}
+          </button>
+        </div>
+        <div className="w-full lg:w-auto lg:flex-1 lg:max-w-xl lg:ml-4 lg:py-2">
+          <ul className="hidden lg:flex justify-end items-center gap-3 lg:gap-5">
             <li className="hover:border-b border-dark-purple transition-all delay-75 ease-in-out">
               <Link to="/">HOME</Link>
             </li>
@@ -82,7 +94,7 @@ export default function Navbar() {
             </li>
             
             {/* Auth User Icon - Only shown on md screens and above */}
-            <li className="md:block hidden text-xl text-dark-purple border-dark-purple transition-all delay-75 ease-in-out relative" ref={dropdownRef}>
+            <li className="hidden lg:block text-xl text-dark-purple border-dark-purple transition-all delay-75 ease-in-out relative" ref={dropdownRef}>
               {isAuthenticated ? (
                 <div>
                   <button

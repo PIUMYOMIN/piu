@@ -37,7 +37,7 @@ export default function Course() {
         // Process image URLs
         const processedCourses = coursesData.map(course => ({
           ...course,
-          image: course.image_url || toStorageUrl(course.image) || course.image,
+          image: course.image_thumbnail || course.image_url || toStorageUrl(course.image) || course.image,
         }));
 
         setCourses(processedCourses);

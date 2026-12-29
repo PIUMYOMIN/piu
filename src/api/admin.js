@@ -11,7 +11,7 @@ function unwrap(data) {
 export const adminApi = {
   // Courses
   courses: {
-    list: () => client.get('/courses').then((r) => unwrap(r.data)),
+    list: () => client.get('/courses/manage').then((r) => unwrap(r.data)),
     get: (id) => client.get(`/courses/${id}`).then((r) => unwrap(r.data)),
     create: (formData) =>
       client
@@ -117,7 +117,7 @@ export const adminApi = {
 
   // Gallery
   gallery: {
-    list: () => client.get('/gallery').then((r) => unwrap(r.data)),
+    list: () => client.get('/gallery/manage').then((r) => unwrap(r.data)),
     get: (id) => client.get(`/gallery/${id}`).then((r) => unwrap(r.data)),
     create: (formData) =>
       client
@@ -133,7 +133,7 @@ export const adminApi = {
 
   // News
   news: {
-    list: () => client.get('/news').then((r) => unwrap(r.data)),
+    list: () => client.get('/news/manage').then((r) => unwrap(r.data)),
     get: (id) => client.get(`/news/${id}`).then((r) => unwrap(r.data)),
     create: (formData) =>
       client
@@ -149,8 +149,8 @@ export const adminApi = {
 
   // Slides
   slides: {
-    list: () => client.get('/slides').then((r) => unwrap(r.data)),
-    get: (id) => client.get(`/slides/${id}`).then((r) => unwrap(r.data)),
+    list: () => client.get('/slides/manage').then((r) => unwrap(r.data)),
+    get: (id) => client.get(`/slides/manage/${id}`).then((r) => unwrap(r.data)),
     create: (formData) =>
       client
         .post('/slides', formData, { headers: { 'Content-Type': 'multipart/form-data' } })

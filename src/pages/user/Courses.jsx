@@ -4,24 +4,33 @@ import LoadingSpinner from "../../components/user/LoadingSpinner";
 import { v2, toStorageUrl } from "../../utils/api";
 
 export default function Course() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [courses, setCourses] = useState([]);
+  const [pagination, setPagination] = useState({ currentPage: 1, lastPage: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const category = searchParams.get("category");
 
   useEffect(() => {
+    let cancelled = false;
     const fetchCourses = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        const data = await v2.getCourses();
+        const response = await v2.getCoursesPage({
+          page,
+          ...(category ? { course_category_id: category } : {}),
+        });
+        if (cancelled) return;
+        const data = Array.isArray(response?.data) ? response.data : [];
 
         // If API already returns full URLs, use them directly
         // If not, construct the URL properly
         const processedCourses = data.map(course => ({
           ...course,
-          image: course.image_url || toStorageUrl(course.image) || course.image,
+          image: course.image_thumbnail || course.image_url || toStorageUrl(course.image) || course.image,
           // Ensure category exists
           category: course.category || course.course_category || null
         }));
@@ -32,16 +41,25 @@ export default function Course() {
         );
 
         setCourses(activeCourses);
+        setPagination({
+          currentPage: response.current_page || page,
+          lastPage: response.last_page || 1,
+          total: response.total || activeCourses.length,
+        });
       } catch (error) {
+        if (cancelled) return;
         console.error("Error fetching courses:", error);
         setError("Unable to load courses. Please try again later.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchCourses();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [page, category]);
 
   function getColorClass(categoryId) {
     if (!categoryId) return "bg-gray-400 rounded-full px-2 text-white text-sm";
@@ -88,10 +106,16 @@ export default function Course() {
   };
 
   const filteredCourses = useMemo(() => {
-    const category = searchParams.get("category"); // numeric id as string
-    if (!category) return courses;
-    return courses.filter((c) => String(getCategoryId(c)) === String(category));
-  }, [courses, searchParams]);
+    return courses;
+  }, [courses]);
+
+  const goToPage = (nextPage) => {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+      params.set("page", String(nextPage));
+      return params;
+    });
+  };
 
   if (loading) {
     return (
@@ -154,10 +178,9 @@ export default function Course() {
             Choose the Course That Aligns with Your Goals!
           </p>
           <div className="mt-2 text-sm text-gray-600">
-            Showing {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'}
+            Showing {filteredCourses.length} of {pagination.total} courses
           </div>
         </div>
-
         <div className="grid lg:grid-cols-4 grid-cols-2 gap-4 mt-10">
           {filteredCourses.map((course, index) => {
             return (
@@ -228,6 +251,13 @@ export default function Course() {
             );
           })}
         </div>
+        {pagination.lastPage > 1 && (
+          <nav className="flex items-center justify-center gap-3 py-10" aria-label="Course pages">
+            <button type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Previous</button>
+            <span className="text-sm text-gray-600">Page {pagination.currentPage} of {pagination.lastPage}</span>
+            <button type="button" disabled={page >= pagination.lastPage} onClick={() => goToPage(page + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Next</button>
+          </nav>
+        )}
       </div>
     </div>
   );

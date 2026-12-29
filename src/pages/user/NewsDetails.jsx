@@ -310,7 +310,7 @@ export default function NewsDetails() {
                       {news.image && (
                         <div className="flex-shrink-0 w-20 h-20">
                           <img
-                            src={toStorageUrl(news.image) || news.image}
+                        src={toStorageUrl(news.image_thumbnail || news.image) || news.image_thumbnail || news.image}
                             alt={news.title}
                             className="w-full h-full object-cover rounded-lg"
                             loading="lazy"
