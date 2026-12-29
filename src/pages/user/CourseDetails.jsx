@@ -331,13 +331,6 @@ export default function CourseDetails() {
                   </li>
                 </ul>
                 
-                {/* Enroll Button */}
-                <Link
-                  to="/admissions/application-form"
-                  className="mt-6 block w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white text-center font-bold py-4 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl"
-                >
-                  ENROLL NOW
-                </Link>
               </div>
             </div>
 

@@ -123,10 +123,6 @@ export default function Menu({ isOpen, onClose }) {
             </li>
 
             <li className="lg:my-0 my-5">
-              <Link to="/admissions/application-form" onClick={onClose}>ADMISSION</Link>
-            </li>
-
-            <li className="lg:my-0 my-5">
               <Link to="/contact-us" onClick={onClose}>CONTACT</Link>
             </li>
             

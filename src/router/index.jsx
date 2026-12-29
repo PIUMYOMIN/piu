@@ -15,12 +15,9 @@ import {
   AddStudentGrading,
   AddTeam,
   AdminLayout,
-  Admission,
-  Admission2,
   AdmissionDetails,
   AdmissionPage,
   AllStudents,
-  ApplicationFormSubmitSuccessful,
   AssignmentsList,
   BlogsForm,
   BlogsList,
@@ -176,34 +173,6 @@ const router = createBrowserRouter([
         element: withSeo(
           <Campus />,
           publicSeo("Campus", "Explore the PIU campus experience in Mandalay, Myanmar.")
-        ),
-      },
-      {
-        path: "/admission",
-        element: withSeo(
-          <Admission2 />,
-          publicSeo(
-            "Admissions Overview",
-            "Review PIU admission requirements, tuition details, and the application guide."
-          )
-        ),
-      },
-      { path: "/admissions", element: <Navigate to="/admissions/application-form" replace /> },
-      {
-        path: "/admissions/application-form",
-        element: withSeo(
-          <Admission />,
-          publicSeo(
-            "Apply for Admission",
-            "Submit your admission application to PIU and upload the required documents online."
-          )
-        ),
-      },
-      {
-        path: "/admissions/application-form/successfully-submitted",
-        element: withSeo(
-          <ApplicationFormSubmitSuccessful />,
-          privateSeo("Application Submitted", "Admission submission confirmation page.")
         ),
       },
       {
