@@ -90,15 +90,6 @@ const Carousel = () => {
                   <p className="font-medium truncate mr-2">
                     {slide.title || "News & Update"}
                   </p>
-                  <p className="text-gray-300 whitespace-nowrap">
-                    {slide.created_at
-                      ? new Date(slide.created_at).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })
-                      : "Recent"}
-                  </p>
                 </div>
               </div>
             </div>

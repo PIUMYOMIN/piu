@@ -52,22 +52,22 @@ export default function Navbar() {
 
   return (
     <nav>
-      <div className="max-w-7xl mx-auto lg:flex justify-between items-center">
-        <Link to="/">
-          <div className="flex items-center">
-            <img src={Logo} alt="Logo" className="object-contain w-20" loading="eager" decoding="async" />
+      <div className="max-w-7xl mx-auto flex flex-col gap-2 px-3 py-2 sm:px-4 md:flex-row md:items-center md:justify-between">
+        <Link to="/" className="min-w-0">
+          <div className="flex items-center min-w-0">
+            <img src={Logo} alt="Logo" className="object-contain w-12 sm:w-16 lg:w-20 shrink-0" loading="eager" decoding="async" />
             <div className="flex flex-col justify-between gap-0">
-              <h2 className="text-3xl font-roboto text-green-700">
+              <h2 className="text-lg sm:text-2xl lg:text-3xl font-roboto text-green-700 leading-tight">
                 Phaung Daw Oo
               </h2>
-              <span className="text-2xl text-yellow-600">
+              <span className="text-xs sm:text-base lg:text-2xl text-yellow-600 leading-tight">
                 International University
               </span>
             </div>
           </div>
         </Link>
-        <div className="lg:flex flex-col block items-center lg:py-3 mt-2">
-          <ul className="flex justify-around lg:flex-row items-center lg:gap-3">
+        <div className="w-full md:w-auto md:flex-1 md:max-w-xl md:ml-4 md:py-2">
+          <ul className="hidden md:flex justify-end items-center gap-3 lg:gap-5">
             <li className="hover:border-b border-dark-purple transition-all delay-75 ease-in-out">
               <Link to="/">HOME</Link>
             </li>

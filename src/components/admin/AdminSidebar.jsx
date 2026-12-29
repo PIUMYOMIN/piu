@@ -69,7 +69,7 @@ const AdminSidebar = ({ isSidebarOpen, toggleSidebar }) => {
       )}
 
       <aside
-        className={`fixed top-16 md:top-18 left-0 bottom-0 w-80 bg-gradient-to-b from-[#001933] to-[#002147] text-white z-40 overflow-y-auto scrollbar-hide 
+        className={`fixed top-16 md:top-[72px] left-0 bottom-0 w-80 bg-gradient-to-b from-[#001933] to-[#002147] text-white z-40 overflow-y-auto scrollbar-hide
                     transition-transform duration-300 ease-in-out shadow-lg
                     lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >

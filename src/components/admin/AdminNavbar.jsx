@@ -44,7 +44,7 @@ const AdminNavbar = ({ toggleSidebar, isSidebarOpen }) => {
   };
 
   return (
-    <nav className="bg-gradient-to-r from-[#002147] to-[#003366] text-white px-4 sm:px-6 py-3 flex justify-between items-center shadow-lg z-50 fixed top-0 left-0 right-0 h-16 md:h-18">
+    <nav className="bg-gradient-to-r from-[#002147] to-[#003366] text-white px-4 sm:px-6 py-3 flex justify-between items-center shadow-lg z-50 fixed top-0 left-0 right-0 h-16 md:h-[72px]">
       {/* Left Side - Logo and Toggle */}
       <div className="flex items-center space-x-3">
         <button 

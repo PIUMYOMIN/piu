@@ -104,7 +104,7 @@ const StudentSidebar = ({ isSidebarOpen, toggleSidebar }) => {
       )}
 
       <aside
-        className={`fixed top-[84px] left-0 bottom-0 w-80 bg-[#001933] text-white z-40 flex flex-col overflow-hidden
+        className={`fixed top-16 sm:top-[72px] left-0 bottom-0 w-80 bg-[#001933] text-white z-40 flex flex-col overflow-hidden
                     transition-transform duration-300 ease-in-out 
                     lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >

@@ -28,9 +28,9 @@ export default function Menu() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto z-10 font-robotoSlab">
+    <div className="relative max-w-7xl mx-auto z-10 font-robotoSlab">
       <div className="lg:bg-green-700 text-white lg:py-2 lg:pl-3">
-        <div className="lg:flex items-center justify-between lg:py-5">
+        <div className="relative min-h-12 lg:min-h-0 lg:flex items-center justify-between lg:py-5">
           <div 
             className="text-3xl absolute right-2 top-2 cursor-pointer lg:hidden text-dark z-50" 
             onClick={() => setOpen(!open)}
@@ -39,7 +39,7 @@ export default function Menu() {
           </div>
           
           <ul 
-            className={`lg:flex lg:item:center lg:pb-0 pb-12 absolute lg:static lg:z-auto z-20 left-0 w-full lg:w-auto lg:pl-0 pl-5 transition-all duration-500 ease-in ${open ? "top-24 bg-green-700 text-white" : "top-[-490px]"} gap-8`}
+            className={`lg:flex lg:item:center lg:pb-0 pb-6 absolute lg:static lg:z-auto z-20 left-0 w-full lg:w-auto lg:pl-0 pl-5 transition-all duration-300 ease-in ${open ? "top-full bg-green-700 text-white" : "-top-[600px]"} gap-8`}
           >
             <li className="lg:my-0 my-5">
               <Link to="/" onClick={() => setOpen(false)}>HOME</Link>

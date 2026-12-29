@@ -32,13 +32,13 @@ export default function StudentLayout() {
         studentName={studentName}
       />
 
-      <div className="flex pt-[84px]">
+      <div className="flex pt-16 sm:pt-[72px]">
         <StudentSidebar
           isSidebarOpen={isSidebarOpen}
           toggleSidebar={toggleSidebar}
         />
 
-        <main className="flex-1 p-4 sm:p-6 min-h-[calc(100vh-84px)] overflow-auto bg-gray-100 lg:ml-80 transition-all duration-300">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 min-h-[calc(100vh-64px)] sm:min-h-[calc(100vh-72px)] overflow-auto bg-gray-100 lg:ml-80 transition-all duration-300">
           <Outlet context={{studentName}}/>
         </main>
       </div>

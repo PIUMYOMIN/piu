@@ -38,7 +38,7 @@ export default function AdminLayout() {
         />
         
         {/* Main Content */}
-        <main className={`flex-1 p-4 md:p-6 min-h-[calc(100vh-64px)] md:min-h-[calc(100vh-72px)] bg-gray-50 transition-all duration-300 
+        <main className={`flex-1 min-w-0 p-4 md:p-6 min-h-[calc(100vh-64px)] md:min-h-[calc(100vh-72px)] bg-gray-50 transition-all duration-300
           ${isSidebarOpen && isMobile ? 'ml-0' : 'lg:ml-80'}`}>
           <div className="max-w-full lg:max-w-[calc(100vw-320px)] mx-auto">
             <Outlet />
