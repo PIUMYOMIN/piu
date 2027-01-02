@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { useParams, useNavigate } from "react-router-dom";
+import { v2 } from "../../utils/api";
 
 const AddEvent = () => {
   const { id } = useParams();
@@ -47,12 +48,13 @@ const AddEvent = () => {
     endTime: "",
     image: null,
     category: "",
-    status: "draft"
+    status: "published"
   });
 
   const [preview, setPreview] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   // Prefill if editing
   useEffect(() => {
@@ -148,19 +150,46 @@ const AddEvent = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!validateForm()) return;
     
     setIsSubmitting(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      alert(id ? "Event updated successfully!" : "New event added successfully!");
+    setSubmitError("");
+
+    if (id) {
+      setTimeout(() => {
+        setIsSubmitting(false);
+        alert("Event updated successfully!");
+        navigate("/piu/admin/event-list");
+      }, 1500);
+      return;
+    }
+
+    const data = new FormData();
+    data.append("name", formData.title);
+    data.append("location", formData.location);
+    data.append("description", formData.description);
+    data.append("date", formData.date);
+    data.append("start_time", formData.time || "00:00");
+    data.append("end_time", formData.endTime || "00:00");
+    data.append("end_date", formData.endDate);
+    data.append("category", formData.category);
+    data.append("status", formData.status);
+    data.append("city", formData.location);
+    data.append("country", "");
+    data.append("seat", "0");
+    if (formData.image instanceof File) data.append("image", formData.image);
+
+    try {
+      await v2.createEvent(data);
       navigate("/piu/admin/event-list");
-    }, 1500);
+    } catch (error) {
+      setSubmitError(error.response?.data?.message || "Could not save the event. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
@@ -194,6 +223,7 @@ const AddEvent = () => {
 
       <div className="p-6">
         <form onSubmit={handleSubmit} className="space-y-6">
+          {submitError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Event Title */}
             <div className="md:col-span-2">

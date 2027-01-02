@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { v2 } from "../../utils/api";
 import {
   FaFacebook,
   FaTwitter,
@@ -11,10 +12,48 @@ import {
 } from "react-icons/fa";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [subscriptionState, setSubscriptionState] = useState({ status: "idle", message: "" });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("subscription");
+    const messages = {
+      unsubscribed: { status: "success", message: "You have been unsubscribed from PIU email updates." },
+      invalid: { status: "error", message: "That subscription link is invalid or has already been used." },
+    };
+
+    if (result && messages[result]) {
+      setSubscriptionState(messages[result]);
+      params.delete("subscription");
+      const query = params.toString();
+      window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+    }
+  }, []);
+
+  async function handleSubscribe(event) {
+    event.preventDefault();
+    setSubscriptionState({ status: "loading", message: "Submitting your email..." });
+
+    try {
+      const response = await v2.subscribeNewsletter(email.trim());
+      setEmail("");
+      setSubscriptionState({
+        status: "success",
+        message: response.message || "Thanks for subscribing. You will receive PIU email updates.",
+      });
+    } catch (error) {
+      setSubscriptionState({
+        status: "error",
+        message: error.response?.data?.message || "We could not submit your subscription. Please try again.",
+      });
+    }
+  }
+
   return <footer className="w-full font-robotoSlab">
-      <div className="w-full bg-green-800 text-white font-montserrat px-2 lg:pt-20 py-5">
+    <div className="w-full bg-green-800 px-4 py-8 font-montserrat text-white sm:px-6 lg:px-8 lg:pt-20">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-4 lg:gap-5 gap-8">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
             <div className="pr-3">
               <h2 className="text-2xl">About Us</h2>
               <p className="text-sm">
@@ -35,6 +74,50 @@ export default function Footer() {
                   <FaTelegram />
                 </a>
               </div>
+            <section aria-labelledby="footer-subscribe-heading" className="mt-6">
+              <h2 id="footer-subscribe-heading" className="mb-3 text-xl font-semibold">Stay Informed</h2>
+              <form onSubmit={handleSubscribe} className="w-full">
+                <label htmlFor="footer-subscription-email" className="sr-only">
+                  Email address
+                </label>
+                <div className="flex min-h-11 w-full min-w-0 overflow-hidden rounded-md border border-green-200 bg-white focus-within:ring-2 focus-within:ring-yellow-300 focus-within:ring-offset-2 focus-within:ring-offset-green-900">
+                  <input
+                    id="footer-subscription-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    required
+                    maxLength={254}
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      if (subscriptionState.status !== "idle") {
+                        setSubscriptionState({ status: "idle", message: "" });
+                      }
+                    }}
+                    placeholder="Email address"
+                    aria-describedby="footer-subscription-message"
+                    className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0"
+                  />
+                  <button
+                    type="submit"
+                    disabled={subscriptionState.status === "loading"}
+                    className="shrink-0 bg-yellow-400 px-3 text-xs font-semibold text-green-950 transition-colors hover:bg-yellow-300 focus:outline-none disabled:cursor-wait disabled:opacity-70 sm:px-4 sm:text-sm"
+                  >
+                    {subscriptionState.status === "loading" ? "Sending..." : "Subscribe"}
+                  </button>
+                </div>
+                <p
+                  id="footer-subscription-message"
+                  role={subscriptionState.status === "error" ? "alert" : "status"}
+                  aria-atomic="true"
+                  className={`mt-2 text-xs leading-5 ${subscriptionState.status === "error" ? "text-yellow-200" : "text-white"}`}
+                >
+                  {subscriptionState.message}
+                </p>
+              </form>
+            </section>
             </div>
             <div>
               <h2 className="text-2xl">Useful Links</h2>
@@ -122,14 +205,14 @@ export default function Footer() {
               </div>
             </div>
           </div>
-          <div className="mt-5 pt-3 border-t border-green-600 lg:flex flex-row justify-between items-center text-sm text-center">
+        <div className="mt-5 border-t border-green-600 pt-4 text-center text-sm sm:flex sm:flex-row sm:items-center sm:justify-between sm:text-left">
             <div>
               <p>
                 Copyright &copy; {new Date().getFullYear()}, All Rights Reserved
               </p>
             </div>
             <div>
-              <Link to="#!">Developed by PIU-Webdeveloper Team</Link>
+            <p>Developed by PIU-Webdeveloper Team</p>
             </div>
           </div>
         </div>

@@ -117,6 +117,21 @@ export const v1 = {
 };
 
 export const v2 = {
+  // Newsletter subscriptions
+  subscribeNewsletter: (email) =>
+    apiClient.post('/newsletter/subscribe', { email }).then((r) => r.data),
+  createSeminar: (formData) =>
+    apiClient.post('/seminars', formData).then((r) => r.data),
+  getSeminars: () => apiClient.get('/seminars/manage').then((r) => r.data),
+  getSeminar: (id) => apiClient.get(`/seminars/${id}`).then((r) => r.data),
+  updateSeminar: (id, formData) => {
+    formData.append('_method', 'PUT');
+    return apiClient.post(`/seminars/${id}`, formData).then((r) => r.data);
+  },
+  deleteSeminar: (id) => apiClient.delete(`/seminars/${id}`).then((r) => r.data),
+  createEvent: (formData) =>
+    apiClient.post('/events', formData).then((r) => r.data),
+
   // Auth
   register: (userData) => apiClient.post('/register', userData).then((r) => r.data),
   login: (payload) => apiClient.post('/login', payload).then((r) => r.data),
