@@ -74,6 +74,14 @@ export default function CourseDetails() {
           canonicalPath: `/courses/${slug}`,
           image: getImageUrl(),
           type: "article",
+          structuredData: {
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: courseDetails.title,
+            description: stripHtml(courseDetails.description || courseDetails.requirement || ""),
+            provider: { "@id": "https://www.piueducation.org/#organization" },
+            url: `https://www.piueducation.org/courses/${slug}`,
+          },
         }
       : {
           title: "Course Details",

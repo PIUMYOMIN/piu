@@ -34,14 +34,24 @@ export default function TeamProfile() {
             stripHtml(teamProfileDetails.description || teamProfileDetails.position?.name || "Meet the PIU team."),
             160
           ),
-          canonicalPath: `/team/${slug}`,
+          canonicalPath: `/faculties/${slug}`,
           image: toStorageUrl(teamProfileDetails.profile) || teamProfileDetails.profile,
           type: "profile",
+          structuredData: {
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: teamProfileDetails.name,
+            description: stripHtml(teamProfileDetails.description || teamProfileDetails.position?.name || ""),
+            jobTitle: teamProfileDetails.position?.name,
+            image: toStorageUrl(teamProfileDetails.profile) || teamProfileDetails.profile,
+            worksFor: { "@id": "https://www.piueducation.org/#organization" },
+            url: `https://www.piueducation.org/faculties/${slug}`,
+          },
         }
       : {
           title: "Team Profile",
           description: "Meet PIU leadership and academic team members.",
-          canonicalPath: `/team/${slug}`,
+          canonicalPath: `/faculties/${slug}`,
         }
   );
 

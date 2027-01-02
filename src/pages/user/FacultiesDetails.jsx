@@ -37,6 +37,16 @@ export default function FacultiesDetails() {
                 canonicalPath: `/faculties/${slug}`,
                 image: toStorageUrl(profileDetails.profile) || profileDetails.profile,
                 type: "profile",
+                structuredData: {
+                    "@context": "https://schema.org",
+                    "@type": "Person",
+                    name: profileDetails.name,
+                    description: stripHtml(profileDetails.description || profileDetails.position?.name || ""),
+                    jobTitle: profileDetails.position?.name,
+                    image: toStorageUrl(profileDetails.profile) || profileDetails.profile,
+                    worksFor: { "@id": "https://www.piueducation.org/#organization" },
+                    url: `https://www.piueducation.org/faculties/${slug}`,
+                },
             }
             : {
                 title: "Faculty Profile",
